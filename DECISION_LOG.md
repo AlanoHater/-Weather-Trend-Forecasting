@@ -142,3 +142,55 @@
 - FASE 5: Análisis Avanzados - Anomalías, ensemble, clima, ambiental, features, espacial
 
 ---
+
+### 2026-06-12 | FASE 5: Advanced Analyses
+
+**Estado:** Completado
+
+#### 5.1 Anomaly Detection
+**Métodos:** Isolation Forest, Z-score, DBSCAN, IQR, Consensus
+| Método | Anomalías | % del dataset |
+|--------|-----------|---------------|
+| Isolation Forest | 7,348 | 5.0% |
+| Z-score (|z|>3) | 6,174 | 4.2% |
+| DBSCAN | 15,871 | 10.8% |
+| IQR (1.5x) | 36,574 | 24.9% |
+| Consensus (≥2 métodos) | 14,364 | 9.8% |
+
+**Decisión:** IQR es más sensible (24.9%), Isolation Forest + Z-score son más conservadores. Consensus approach identifica anomalías robustas.
+
+#### 5.2 Advanced Forecasting Models
+| Modelo | RMSE (°C) | MAE (°C) | MAPE (%) | R² |
+|--------|-----------|----------|----------|-----|
+| Stacking Ensemble | 0.229 | 0.132 | 0.59 | 0.888 |
+| XGBoost | 0.234 | 0.167 | 0.75 | 0.883 |
+| Weighted Ensemble | 0.303 | 0.240 | 1.07 | 0.805 |
+| Random Forest | 0.313 | 0.257 | 1.15 | 0.791 |
+| LightGBM | 0.621 | 0.535 | 2.39 | 0.179 |
+
+**Decisión:** Stacking Ensemble es el mejor modelo (R²=0.888). XGBoost individual es casi igual. LightGBM underperforma probablemente por hiperparámetros no optimizados.
+
+#### 5.3 Climate Analysis
+- **Tropical:** 25.5°C promedio, 0.18mm precipitación, 73,059 observaciones (49.7%)
+- **Temperate:** 14.5°C promedio, 0.08mm precipitación, 50,808 observaciones (34.6%)
+- **Subtropical:** 23.9°C promedio, 0.07mm precipitación, 21,572 observaciones (14.7%)
+- **Subarctic:** 7.1°C promedio, 0.12mm precipitación, 1,509 observaciones (1.0%)
+
+#### 5.4 Environmental Impact
+**Correlaciones AQ-Weather más fuertes:**
+- O₃ vs Humedad: r = -0.401 (ozono disminuye con alta humedad)
+- PM10 vs Humedad: r = -0.294
+- O₃ vs Temperatura: r = +0.245 (ozono aumenta con calor - fotoquímica)
+- PM2.5 vs Humedad: r = -0.230
+
+**Composite AQI:** Creado con pesos: PM2.5 (35%), PM10 (25%), O₃ (15%), NO₂ (15%), SO₂ (5%), CO (5%)
+
+#### 5.5 Feature Importance
+- **Top feature universal:** `temperature_celsius_lag_1` (el valor del día anterior es el mejor predictor)
+- **SHAP analysis:** Confirma que lag features dominan, seguido de rolling means
+- **Temporal features:** month_sin/cos tienen importancia moderada (estacionalidad)
+
+**Próximos pasos:**
+- FASE 6: Documentación - README, bitácora, reporte ejecutivo
+
+---
