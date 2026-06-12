@@ -39,3 +39,37 @@
 - FASE 2: Data Cleaning - Validación de datos, corrección de anomalías, conversión temporal
 
 ---
+
+### 2026-06-12 | FASE 2: Data Cleaning & Validation
+
+**Estado:** Completado
+
+**Decisiones tomadas:**
+- **Pipeline de limpieza en 2 pasadas:** Primera pasada para límites físicos, segunda para validación de calidad del aire
+- **Sentinel values:** Valores -9999 en columnas de calidad del aire reemplazados con mediana (no eliminados)
+- **Outliers de calidad del aire:** Corregidos con mediana en lugar de eliminar filas (preservar datos)
+- **Deduplicación:** Basada en (location_name, last_updated_epoch), mantener primera ocurrencia
+- **Features temporales:** 15 variables derivadas (year, month, day, hour, season, sin/cos transforms)
+- **Columnas redundantes:** Eliminadas 7 columnas imperiales duplicadas (F→C, mph→kph, etc.)
+
+**Hallazgos clave:**
+- Dataset muy limpio: solo 7 filas removidas de 146,955 (0.005%)
+- Anomalías físicas: 1 temp=79.3°C, 2 presiones fuera de rango, 2 UV index >16, 1 viento >400 kph
+- Sentinel values: CO y SO₂ tenían -9999 (dato faltante disfrazado)
+- Air quality outliers: 169 filas PM10 negativo, 10 filas PM2.5 >1000
+- 1 par duplicado (location, time)
+- Sin valores nulos en dataset original
+- 55 condiciones climáticas únicas (condition_text)
+
+**Dataset limpio final:**
+- Shape: 146,948 filas x 51 columnas
+- Rango temporal: 2024-05-16 a 2026-06-12 (756 días)
+- Cobertura: 211 países, 268 ubicaciones
+- Zonas climáticas: 49.7% tropical, 34.6% templado, 14.7% subtropical, 1.0% subártico
+- Sin cobertura polar (latitud máx: ±65.3°)
+- Air quality: 98-100% cobertura en todas las métricas
+
+**Próximos pasos:**
+- FASE 3: EDA Básico - Análisis exploratorio y visualizaciones
+
+---
