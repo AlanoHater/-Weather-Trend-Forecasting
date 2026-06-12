@@ -73,3 +73,44 @@
 - FASE 3: EDA Básico - Análisis exploratorio y visualizaciones
 
 ---
+
+### 2026-06-12 | FASE 3: Exploratory Data Analysis (EDA)
+
+**Estado:** Completado
+
+**Decisiones tomadas:**
+- **14 visualizaciones generadas** cubriendo todos los aspectos del dataset
+- **Análisis de estacionariedad:** Tests ADF y KPSS aplicados a serie temporal de temperatura
+- **Correlaciones:** Pearson y Spearman para capturar relaciones lineales y no lineales
+- **Análisis espacial:** Mapas globales de temperatura y humedad
+- **Calidad del aire:** Correlaciones cruzadas con variables meteorológicas
+
+**Hallazgos clave:**
+- **Temperatura NO es estacionaria** (ADF p=0.63, KPSS p=0.01) - requiere diferenciación
+- **Correlaciones fuertes:** temp ↔ feels_like (0.99), temp ↔ humidity (-0.42), wind ↔ gust (0.82)
+- **Patrones estacionales claros:** Verano 28°C promedio, Invierno 14°C promedio
+- **Zonas tropicales más cálidas:** 26.5°C promedio vs 13.5°C en subártico
+- **Precipitación:** 70% de días sin lluvia, distribución log-normal cuando hay lluvia
+- **Calidad del aire:** PM2.5 correlaciona negativamente con viento (-0.15), positivamente con humedad
+- **Condiciones climáticas:** 55 categorías únicas, "Partly Cloudy" más frecuente (34.7%)
+
+**Visualizaciones generadas:**
+1. temperature_analysis.png - Distribución, estacionalidad, zonas climáticas
+2. temperature_trend.png - Tendencia global 2024-2026 con medias móviles
+3. precipitation_analysis.png - Distribución, patrones estacionales
+4. correlation_matrix.png - Matriz de correlación Pearson
+5. correlation_spearman.png - Matriz de correlación Spearman
+6. scatter_relationships.png - Relaciones clave entre variables
+7. temporal_patterns.png - Patrones horarios, diarios, mensuales
+8. wind_analysis.png - Velocidad, dirección, rachas
+9. humidity_analysis.png - Distribución, patrones temporales
+10. spatial_distribution.png - Mapas globales, rankings por país
+11. air_quality_distribution.png - Distribución de contaminantes
+12. air_quality_weather_correlation.png - Correlación aire-clima
+13. condition_analysis.png - Frecuencia de condiciones climáticas
+14. summary_statistics.csv - Estadísticas descriptivas completas
+
+**Próximos pasos:**
+- FASE 4: Modelos Básicos - ARIMA, Prophet, regresión temporal
+
+---
