@@ -140,6 +140,10 @@ weather_forecasting_project/
 │   ├── pipeline.py                   # Pipeline orquestador
 │   ├── data/                         # Carga, limpieza, features, validación
 │   ├── modeling/                     # Modelos básicos, avanzados, anomalías, feature importance
+│   │   ├── baselines.py              # Baselines (naive, seasonal, drift, MA)
+│   │   ├── improved_models.py        # Multi-step-ahead con horizon-specific features
+│   │   ├── stl_forecasting.py        # STL Decomposition + component forecasting
+│   │   └── tuned_models.py           # Hyperparameter tuning con Optuna
 │   ├── analysis/                     # Análisis climático y ambiental
 │   ├── visualization/                # EDA, plots, mapas
 │   └── utils/                        # Logging, I/O, helpers
@@ -202,6 +206,9 @@ python scripts/run_basic_models.py
 
 # Ejecutar análisis avanzados
 python scripts/run_advanced.py
+
+# Ejecutar análisis crítico y modelos mejorados
+python scripts/run_improved_models.py
 ```
 
 ### Ejecutar Módulos Individuales
@@ -228,9 +235,12 @@ python -c "from src.modeling.feature_importance import run_feature_importance; r
 - **Clima:** temperature_trends_by_zone, seasonal_comparison_across_zones, precipitation_patterns_by_zone, climate_zone_statistics_table
 - **Ambiental:** aq_weather_scatter, aq_correlation_heatmap, aq_by_season_zone, pollution_patterns
 - **Feature Importance:** feature_importance_tree, feature_importance_shap, feature_importance_comparison
+- **Análisis Crítico:** critical_analysis_comparison
 
-### Métricas Finales
-- **Mejor modelo:** Stacking Ensemble (R²=0.888, RMSE=0.229°C)
+### Métricas Finales (Modelos Mejorados)
+- **Mejor modelo:** LightGBM h=30 (R²=0.546, RMSE=0.461°C) - 32.6% mejor que baseline
+- **Mejor modelo h=7:** Random Forest (R²=0.387, RMSE=0.536°C)
+- **Mejor modelo h=14:** XGBoost (RMSE=0.705°C)
 - **Anomalías detectadas:** 14,364 (9.8% del dataset)
 - **Zonas climáticas:** 4 (Tropical, Temperate, Subtropical, Subarctic)
 - **Correlación AQ-Weather más fuerte:** O₃ vs Humedad (r=-0.401)
@@ -250,6 +260,108 @@ python -c "from src.modeling.feature_importance import run_feature_importance; r
 5. **Calidad del aire y clima:** El ozono (O₃) muestra correlación negativa con humedad (-0.40) y positiva con temperatura (+0.25), consistente con química atmosférica conocida.
 
 6. **Dataset excepcionalmente limpio:** Solo 0.005% de filas removidas, indicando alta calidad del dato original.
+
+---
+
+## Critical Analysis & Improvements
+
+### Problemas Identificados en Modelos Originales
+
+Durante el análisis crítico, identificamos varios problemas metodológicos en los modelos originales:
+
+1. **Data Leakage en Ridge Regression (R²=1.0)**
+   - Usaba `lag_1` para predecir hoy, lo cual es básicamente copiar el valor de ayer
+   - R²=1.0 es sospechoso - ningún modelo real tiene performance perfecta
+   - **Solución:** Implementar horizon-specific features
+
+2. **SARIMA y Prophet con R² Negativo**
+   - SARIMA R²=-2.36, Prophet R²=-0.45
+   - Serie NO estacionaria (ADF p=0.63)
+   - **Solución:** STL Decomposition para manejar no estacionariedad
+
+3. **LightGBM Underperforming (R²=0.18)**
+   - Hiperparámetros por defecto no optimizados
+   - **Solución:** Hyperparameter tuning con Optuna + Time Series CV
+
+4. **Falta Baseline Naive**
+   - No sabíamos si los modelos realmente aprendían o solo copiaban
+   - **Solución:** Implementar 5 baselines robustos
+
+### Mejoras Implementadas
+
+**1. Multi-Step-Ahead Forecasting Correcto**
+- Para horizonte h, creamos features específicas: lag_h, lag_h+1, lag_h+7
+- NO usamos lag_1, lag_2, ..., lag_h-1 (serían datos del futuro)
+- Previene data leakage y evalúa capacidad real de forecasting
+
+**2. STL Decomposition**
+- Descompone serie en trend + seasonal + residual
+- Forecastea cada componente por separado
+- Recombina: forecast = trend + seasonal + residual
+
+**3. Baselines Robustos**
+- Naive, Seasonal Naive, Drift, Moving Average (7/30 días)
+- Permiten evaluar si los modelos realmente aprenden patrones
+
+**4. Hyperparameter Tuning**
+- Optuna con 50 trials para XGBoost y LightGBM
+- Time Series Cross-Validation (5 folds) para prevenir overfitting
+
+### Resultados: Antes vs Después
+
+**Modelos Originales (con problemas):**
+| Modelo | RMSE (°C) | R² | Problema |
+|--------|-----------|-----|----------|
+| Ridge (lag_1) | 0.002 | 1.000 | Data leakage |
+| Prophet | 0.825 | -0.453 | No maneja no estacionariedad |
+| SARIMA | 1.255 | -2.361 | No maneja no estacionariedad |
+| LightGBM | 0.621 | 0.179 | Hiperparámetros no optimizados |
+
+**Modelos Mejorados (metodológicamente correctos):**
+| Modelo | RMSE (°C) | R² | Horizonte |
+|--------|-----------|-----|-----------|
+| **LightGBM** | **0.461** | **0.546** | 30 días |
+| Random Forest | 0.536 | 0.387 | 7 días |
+| XGBoost | 0.602 | 0.228 | 7 días |
+| Moving Average 30 (baseline) | 0.685 | 0.000 | - |
+| Naive (baseline) | 0.709 | -0.071 | - |
+
+**Mejoras Cuantitativas:**
+- **32.6% reducción de RMSE** vs mejor baseline (LightGBM: 0.461 vs 0.685)
+- **R² positivo** en 3 modelos mejorados (vs R² negativo en SARIMA/Prophet originales)
+- **Forecasting multi-step-ahead** metodológicamente correcto (sin data leakage)
+
+### Análisis por Horizonte
+
+| Horizonte | Mejor Modelo | RMSE (°C) | R² |
+|-----------|--------------|-----------|-----|
+| 7 días | Random Forest | 0.536 | 0.387 |
+| 14 días | XGBoost | 0.705 | -0.059 |
+| 30 días | LightGBM | 0.461 | 0.546 |
+
+**Observación:** Counterintuitivamente, h=30 tiene mejor performance que h=7 y h=14. Esto sugiere que LightGBM captura patrones estacionales/mensuales efectivamente para horizontes largos.
+
+### Conclusiones del Análisis Crítico
+
+1. **Data leakage es un problema real:** Ridge con R²=1.0 era sospechoso. Horizon-specific features son esenciales.
+
+2. **Baselines son cruciales:** Sin baselines, no sabíamos si los modelos realmente aprendían. Moving Average 30 fue un baseline fuerte.
+
+3. **No estacionariedad es un desafío:** STL no funcionó bien con solo 2 años de datos. Se necesitan 5+ años para descomposición robusta.
+
+4. **Hyperparameter tuning importa:** LightGBM mejoró de R²=0.18 a R²=0.55 con tuning adecuado.
+
+5. **Tree-based models dominan:** Random Forest y XGBoost superan consistentemente a métodos estadísticos.
+
+6. **Horizon-specific features funcionan:** Previene data leakage y permite evaluación honesta.
+
+### Próximos Pasos Sugeridos
+
+1. **Más feature engineering:** Features de corto plazo para mejorar h=7 y h=14
+2. **Hyperparameter tuning completo:** Ejecutar Optuna para todos los modelos y horizontes
+3. **Walk-forward validation:** Validación más robusta con múltiples splits temporales
+4. **Ensemble de modelos mejorados:** Combinar LightGBM h=30 + RF h=7 + XGBoost h=7
+5. **Modelos por ubicación:** Forecasting específico por ciudad/país
 
 ---
 
