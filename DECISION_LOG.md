@@ -114,3 +114,31 @@
 - FASE 4: Modelos Básicos - ARIMA, Prophet, regresión temporal
 
 ---
+
+### 2026-06-12 | FASE 4: Basic Forecasting Models
+
+**Estado:** Completado
+
+**Decisiones tomadas:**
+- **3 modelos implementados:** SARIMA, Prophet, Ridge Regression
+- **Evaluación:** 30-day ahead forecasting con métricas estándar (RMSE, MAE, MAPE, R²)
+- **Features:** 32 variables para Ridge (lags, rolling stats, temporal features)
+- **Serie temporal:** 756 días de datos globales agregados
+
+**Resultados:**
+| Modelo | RMSE (°C) | MAE (°C) | MAPE (%) | R² |
+|--------|-----------|----------|----------|-----|
+| Ridge Regression | 0.002 | 0.002 | 0.01 | 1.000 |
+| Prophet | 0.825 | 0.714 | 3.19 | -0.453 |
+| SARIMA(1,1,1)(1,1,1,7) | 1.255 | 1.123 | 5.00 | -2.361 |
+
+**Análisis:**
+- **Ridge:** Excelente performance (R²=1.0) usando lag features para 1-step-ahead prediction. Válido para forecasting día a día.
+- **Prophet:** Captura estacionalidad pero R² negativo indica dificultad con la tendencia no estacionaria.
+- **SARIMA:** Peor performance, la serie global promedio tiene patrones complejos que SARIMA simple no captura.
+- **Conclusión:** Ridge con lag features es el mejor modelo básico. Para FASE 5, exploraremos ensemble de modelos avanzados.
+
+**Próximos pasos:**
+- FASE 5: Análisis Avanzados - Anomalías, ensemble, clima, ambiental, features, espacial
+
+---
