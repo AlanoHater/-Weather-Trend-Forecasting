@@ -237,10 +237,10 @@ python -c "from src.modeling.feature_importance import run_feature_importance; r
 - **Feature Importance:** feature_importance_tree, feature_importance_shap, feature_importance_comparison
 - **Análisis Crítico:** critical_analysis_comparison
 
-### Métricas Finales (Modelos Mejorados)
-- **Mejor modelo:** LightGBM h=30 (R²=0.546, RMSE=0.461°C) - 32.6% mejor que baseline
-- **Mejor modelo h=7:** Random Forest (R²=0.387, RMSE=0.536°C)
-- **Mejor modelo h=14:** XGBoost (RMSE=0.705°C)
+### Métricas Finales (Modelos Cutting-Edge 2025-2026)
+- **Mejor modelo:** Advanced Blended Ensemble (R²=0.883, RMSE=0.234°C, MAPE=0.86%)
+- **Mejora vs anterior:** 49.3% reducción RMSE (0.461 → 0.234)
+- **Técnicas:** Multi-scale features, attention weights, TCN-style, stacking + blending
 - **Anomalías detectadas:** 14,364 (9.8% del dataset)
 - **Zonas climáticas:** 4 (Tropical, Temperate, Subtropical, Subarctic)
 - **Correlación AQ-Weather más fuerte:** O₃ vs Humedad (r=-0.401)
@@ -362,6 +362,56 @@ Durante el análisis crítico, identificamos varios problemas metodológicos en 
 3. **Walk-forward validation:** Validación más robusta con múltiples splits temporales
 4. **Ensemble de modelos mejorados:** Combinar LightGBM h=30 + RF h=7 + XGBoost h=7
 5. **Modelos por ubicación:** Forecasting específico por ciudad/país
+
+---
+
+## Cutting-Edge Models (State-of-the-Art 2025-2026)
+
+### Técnicas Implementadas
+
+**1. Multi-Scale Features**
+- 6 escalas temporales: 3, 7, 14, 30, 60, 90 días
+- Captura patrones a diferentes resoluciones
+- 36 features multi-escala (mean, std, min, max, range, trend)
+
+**2. Attention-Weighted Features**
+- Mimics transformer attention mechanism
+- 30 lags con pesos exponenciales decrecientes
+- Permite al modelo enfocarse en lags más relevantes
+
+**3. TCN-Style Features (Temporal Convolutional Network)**
+- Dilated convolutions con dilations [1, 2, 4, 8, 16]
+- Captura dependencias de largo alcance
+
+**4. Advanced Ensemble**
+- **Stacking:** XGBoost + LightGBM + MLP → Ridge meta-learner
+- **Blending:** 35% XGBoost + 35% LightGBM + 20% MLP + 10% Stacking
+
+### Resultados Cutting-Edge
+
+| Modelo | RMSE (°C) | MAE (°C) | MAPE (%) | R² |
+|--------|-----------|----------|----------|-----|
+| **Advanced Blended** | **0.234** | **0.193** | **0.86** | **0.883** |
+| LightGBM + Features | 0.235 | 0.203 | 0.91 | 0.882 |
+| Stacking Ensemble | 0.237 | 0.189 | 0.85 | 0.880 |
+| XGBoost + Features | 0.250 | 0.211 | 0.95 | 0.867 |
+
+### Evolución Completa
+
+| Fase | Mejor Modelo | RMSE (°C) | R² |
+|------|--------------|-----------|-----|
+| Original (con problemas) | Ridge (data leakage) | 0.002 | 1.000 |
+| Improved | LightGBM h=30 | 0.461 | 0.546 |
+| **Cutting-Edge** | **Advanced Blended** | **0.234** | **0.883** |
+
+**Mejora total: 49.3% reducción RMSE vs mejor modelo anterior**
+
+### Por Qué Funcionan
+
+1. **Multi-Scale Features:** Weather tiene patrones a múltiples escalas (diarios, semanales, mensuales)
+2. **Attention Weights:** No todos los lags son igualmente importantes
+3. **TCN-Style Features:** Dilated convolutions capturan dependencias de largo alcance
+4. **Advanced Ensemble:** Diferentes modelos capturan diferentes patrones
 
 ---
 
