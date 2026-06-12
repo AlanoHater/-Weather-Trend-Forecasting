@@ -11,6 +11,7 @@ from src.config import PHYSICAL_LIMITS, TARGET_COL
 from src.utils.helpers import convert_to_utc, add_temporal_features, validate_physical_limits
 from src.utils.io import save_dataframe
 from src.config import PROCESSED_DATA_DIR
+from src.data.validate import full_validation
 
 
 def clean_data(df: pd.DataFrame) -> pd.DataFrame:
@@ -20,6 +21,7 @@ def clean_data(df: pd.DataFrame) -> pd.DataFrame:
     df = _remove_duplicates(df)
     df = _fix_data_types(df)
     df = validate_physical_limits(df, PHYSICAL_LIMITS)
+    df = full_validation(df)
     df = _handle_missing_values(df)
     df = _standardize_condition_text(df)
     df = convert_to_utc(df)
